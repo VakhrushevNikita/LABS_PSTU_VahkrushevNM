@@ -1,83 +1,92 @@
 
+
 #include <iostream>
 #include <cstdio>
 #include <cstring>
 #include <clocale>
 using namespace std;
 
-struct Student
+struct Human
 {
     char surname[30];
     char name[30];
     char patronymic[30];
-    char date[11];
-    char address[100];
-    double rating;
+    int birthYear;
+    int height;
+    int weight;
 };
 
-void addStudents()
+void addHumans()
 {
-
-    FILE* file = fopen("students.dat", "wb");
+    FILE* file = fopen("humans.dat", "wb");
     if (file == nullptr)
     {
         cout << "Ошибка открытия файла\n";
         return;
     }
 
-    Student s;
+    Human h;
     int n;
-    cout << "Количество студентов: ";
+
+    cout << "Количество людей: ";
     cin >> n;
 
     for (int i = 0; i < n; i++)
     {
-        cout << "\nСтудент " << i + 1 << endl;
-        cout << "Фамилия: ";
-        cin >> s.surname;
-        cout << "Имя: ";
-        cin >> s.name;
-        cout << "Отчество: ";
-        cin >> s.patronymic;
-        cout << "Дата рождения (YYYY-MM-DD): ";
-        cin >> s.date;
-        cin.ignore();
-        cout << "Адрес: ";
-        cin.getline(s.address, 100);
-        cout << "Рейтинг: ";
-        cin >> s.rating;
+        cout << "\nЧеловек " << i + 1 << endl;
 
-        fwrite(&s, sizeof(Student), 1, file);
+        cout << "Фамилия: ";
+        cin >> h.surname;
+
+        cout << "Имя: ";
+        cin >> h.name;
+
+        cout << "Отчество: ";
+        cin >> h.patronymic;
+
+        cout << "Год рождения: ";
+        cin >> h.birthYear;
+
+        cout << "Рост: ";
+        cin >> h.height;
+
+        cout << "Вес: ";
+        cin >> h.weight;
+
+        fwrite(&h, sizeof(Human), 1, file);
     }
 
     fclose(file);
 }
 
-void printStudents()
+void printHumans()
 {
-    FILE* file = fopen("students.dat", "rb");
+    FILE* file = fopen("humans.dat", "rb");
     if (file == nullptr)
     {
         cout << "Файл не найден\n";
         return;
     }
 
-    Student s;
-    while (fread(&s, sizeof(Student), 1, file) == 1)
+    Human h;
+    int i = 1;
+
+    while (fread(&h, sizeof(Human), 1, file) == 1)
     {
-        cout << "\n" << s.surname << " " << s.name << " "
-             << s.patronymic << "\n";
-        cout << "Дата рождения: " << s.date << endl;
-        cout << "Адрес: " << s.address << endl;
-        cout << "Рейтинг: " << s.rating << endl;
+        cout << "\nЧеловек " << i++ << endl;
+        cout << "ФИО: " << h.surname << " "
+             << h.name << " " << h.patronymic << endl;
+        cout << "Год рождения: " << h.birthYear << endl;
+        cout << "Рост: " << h.height << endl;
+        cout << "Вес: " << h.weight << endl;
     }
 
     fclose(file);
 }
 
-void deleteDuplicates()
+void deleteHumans()
 {
-    FILE* file = fopen("students.dat", "rb");
+    FILE* file = fopen("humans.dat", "rb");
     if (file == nullptr)
     {
         cout << "Файл не найден\n";
@@ -92,49 +101,39 @@ void deleteDuplicates()
         return;
     }
 
-    Student s, other;
-    bool duplicate;
+    Human h;
+    int height, weight;
+    int deleted = 0;
 
-    while (fread(&s, sizeof(Student), 1, file) == 1)
+    cout << "Введите рост для удаления: ";
+    cin >> height;
+
+    cout << "Введите вес для удаления: ";
+    cin >> weight;
+
+    while (fread(&h, sizeof(Human), 1, file) == 1)
     {
-        duplicate = false;
-
-        FILE* check = fopen("temp.dat", "rb");
-        if (check == nullptr)
+        if (h.height == height && h.weight == weight)
         {
-            cout << "Ошибка открытия временного файла\n";
-            fclose(file);
-            fclose(temp);
-            return;
+            deleted++;
+            continue;
         }
 
-        while (fread(&other, sizeof(Student), 1, check) == 1)
-        {
-            if (strcmp(s.date, other.date) == 0)
-            {
-                duplicate = true;
-                break;
-            }
-        }
-
-        fclose(check);
-
-        if (!duplicate)
-            fwrite(&s, sizeof(Student), 1, temp);
+        fwrite(&h, sizeof(Human), 1, temp);
     }
 
     fclose(file);
     fclose(temp);
 
-    remove("students.dat");
-    rename("temp.dat", "students.dat");
+    remove("humans.dat");
+    rename("temp.dat", "humans.dat");
 
-    cout << "Удаление совпадающих дат завершено\n";
+    cout << "Удалено людей: " << deleted << endl;
 }
 
-void insertStudent()
+void insertHuman()
 {
-    FILE* file = fopen("students.dat", "rb");
+    FILE* file = fopen("humans.dat", "rb");
     if (file == nullptr)
     {
         cout << "Файл не найден\n";
@@ -149,79 +148,90 @@ void insertStudent()
         return;
     }
 
-    Student s, newStudent;
+    Human h, newHuman;
     char requiredSurname[30];
     bool found = false;
 
-    cout << "Перед какой фамилией добавить студента: ";
+    cout << "После какой фамилии добавить человека: ";
     cin >> requiredSurname;
 
-    cout << "\nДанные нового студента\n";
-    cout << "Фамилия: ";
-    cin >> newStudent.surname;
-    cout << "Имя: ";
-    cin >> newStudent.name;
-    cout << "Отчество: ";
-    cin >> newStudent.patronymic;
-    cout << "Дата рождения (YYYY-MM-DD): ";
-    cin >> newStudent.date;
-    cin.ignore();
-    cout << "Адрес: ";
-    cin.getline(newStudent.address, 100);
-    cout << "Рейтинг: ";
-    cin >> newStudent.rating;
+    cout << "\nДанные нового человека\n";
 
-    while (fread(&s, sizeof(Student), 1, file) == 1)
+    cout << "Фамилия: ";
+    cin >> newHuman.surname;
+
+    cout << "Имя: ";
+    cin >> newHuman.name;
+
+    cout << "Отчество: ";
+    cin >> newHuman.patronymic;
+
+    cout << "Год рождения: ";
+    cin >> newHuman.birthYear;
+
+    cout << "Рост: ";
+    cin >> newHuman.height;
+
+    cout << "Вес: ";
+    cin >> newHuman.weight;
+
+    while (fread(&h, sizeof(Human), 1, file) == 1)
     {
-        if (!found && strcmp(s.surname, requiredSurname) == 0)
+        fwrite(&h, sizeof(Human), 1, temp);
+
+        if (!found && strcmp(h.surname, requiredSurname) == 0)
         {
-            fwrite(&newStudent, sizeof(Student), 1, temp);
+            fwrite(&newHuman, sizeof(Human), 1, temp);
             found = true;
         }
-
-        fwrite(&s, sizeof(Student), 1, temp);
     }
 
     fclose(file);
     fclose(temp);
 
-    remove("students.dat");
-    rename("temp.dat", "students.dat");
-
     if (found)
-        cout << "Студент добавлен\n";
+    {
+        remove("humans.dat");
+        rename("temp.dat", "humans.dat");
+        cout << "Человек добавлен\n";
+    }
     else
-        cout << "Фамилия не найдена. Новый студент не добавлен\n";
+    {
+        remove("temp.dat");
+        cout << "Фамилия не найдена. Человек не добавлен\n";
+    }
 }
 
 int main()
 {
-    setlocale(LC_ALL,".UTF-8");
+    setlocale(LC_ALL, ".UTF-8");
+
     int choice;
 
     do
     {
         cout << "\n1. Создать файл и заполнить\n";
-        cout << "2. Вывести студентов\n";
-        cout << "3. Удалить совпадающие даты рождения\n";
-        cout << "4. Добавить перед указанной фамилией\n";
+        cout << "2. Вывести список людей\n";
+        cout << "3. Удалить людей с указанным ростом и весом\n";
+        cout << "4. Добавить человека после указанной фамилии\n";
         cout << "0. Выход\n";
+
         cout << "Ваш выбор: ";
         cin >> choice;
 
         switch (choice)
         {
         case 1:
-            addStudents();
+            addHumans();
             break;
         case 2:
-            printStudents();
+            printHumans();
             break;
         case 3:
-            deleteDuplicates();
+            deleteHumans();
             break;
         case 4:
-            insertStudent();
+            insertHuman();
             break;
         case 0:
             break;
